@@ -18,3 +18,8 @@ class PolicyTest(unittest.TestCase):
         self.assertFalse(decide(self.policy,dict(self.request,subject="nobody"))["allow"])
     def test_invalid(self):
         self.assertFalse(decide(self.policy,{})["allow"])
+
+    def test_bad_schema_denied(self):
+        for policy in (None, {"memberships":[]}, {"rules":[None]}):
+            with self.subTest(policy=policy): self.assertFalse(decide(policy,self.request)["allow"])
+        self.assertFalse(decide(self.policy,[])["allow"])

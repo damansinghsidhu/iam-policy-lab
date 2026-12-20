@@ -3,17 +3,25 @@ import argparse, json
 from pathlib import Path
 
 def decide(policy, request):
+    if not isinstance(policy,dict) or not isinstance(request,dict):
+        return {"allow":False,"reason":"invalid input"}
     fields=("subject","tenant","resource_tenant","action","resource")
     if not all(isinstance(request.get(k),str) and request[k] for k in fields):
         return {"allow":False,"reason":"invalid request"}
     if request["tenant"] != request["resource_tenant"]:
         return {"allow":False,"reason":"cross-tenant access denied"}
     memberships=policy.get("memberships",{})
-    roles=memberships.get(request["tenant"],{}).get(request["subject"], [])
+    rules=policy.get("rules",[])
+    if not isinstance(memberships,dict) or not isinstance(rules,list):
+        return {"allow":False,"reason":"invalid policy"}
+    tenant_members=memberships.get(request["tenant"],{})
+    if not isinstance(tenant_members,dict) or any(not isinstance(rule,dict) for rule in rules):
+        return {"allow":False,"reason":"invalid policy"}
+    roles=tenant_members.get(request["subject"], [])
     if not isinstance(roles,list):
         return {"allow":False,"reason":"invalid membership"}
     matches=[]
-    for rule in policy.get("rules",[]):
+    for rule in rules:
         if rule.get("tenant") not in (request["tenant"],"*"):
             continue
         if rule.get("role") not in roles:
