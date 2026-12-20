@@ -23,3 +23,11 @@ class PolicyTest(unittest.TestCase):
         for policy in (None, {"memberships":[]}, {"rules":[None]}):
             with self.subTest(policy=policy): self.assertFalse(decide(policy,self.request)["allow"])
         self.assertFalse(decide(self.policy,[])["allow"])
+
+    def test_tenant_membership_not_inherited(self):
+        policy={"memberships":{"alpha":{"alice":["reader"]}}, "rules":[{"tenant":"*","role":"reader","action":"*","resource":"*","effect":"allow"}]}
+        self.assertFalse(decide(policy,{"subject":"alice","tenant":"beta","resource_tenant":"beta","action":"read","resource":"report"})["allow"])
+
+    def test_wildcard_deny_overrides_allow(self):
+        policy={"memberships":{"alpha":{"alice":["reader"]}}, "rules":[{"tenant":"*","role":"reader","action":"*","resource":"*","effect":"allow"},{"tenant":"alpha","role":"reader","action":"read","resource":"*","effect":"deny"}]}
+        self.assertFalse(decide(policy,{"subject":"alice","tenant":"alpha","resource_tenant":"alpha","action":"read","resource":"report"})["allow"])
