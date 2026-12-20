@@ -1,0 +1,7 @@
+{
+  "subject": "alice",
+  "tenant": "alpha",
+  "resource_tenant": "alpha",
+  "action": "read",
+  "resource": "reports"
+}

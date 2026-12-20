@@ -1,0 +1,40 @@
+{
+  "memberships": {
+    "alpha": {
+      "alice": [
+        "reader"
+      ],
+      "bob": [
+        "operator"
+      ]
+    },
+    "beta": {
+      "carol": [
+        "reader"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "tenant": "alpha",
+      "role": "reader",
+      "action": "read",
+      "resource": "reports",
+      "effect": "allow"
+    },
+    {
+      "tenant": "alpha",
+      "role": "operator",
+      "action": "*",
+      "resource": "reports",
+      "effect": "allow"
+    },
+    {
+      "tenant": "alpha",
+      "role": "operator",
+      "action": "delete",
+      "resource": "reports",
+      "effect": "deny"
+    }
+  ]
+}
