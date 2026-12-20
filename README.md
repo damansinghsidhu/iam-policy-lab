@@ -26,3 +26,5 @@ Expected response: `{"allow": true, "reason": "matching role permission"}`. Deni
 Tenant-scoped roles, default deny, deny precedence, action/resource matching, deterministic tests.
 ## Limitations
 Input is trusted synthetic JSON. No cryptographic authentication, persistence, audit integrity or enforcement at an API boundary. Do not use for real access control. Extend with schema validation and verified identity only in a separately reviewed implementation.
+
+See [authorization design notes](docs/design-notes.md) for trust boundaries and a tenant isolation exercise.
